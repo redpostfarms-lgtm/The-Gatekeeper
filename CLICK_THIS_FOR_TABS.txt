@@ -1,0 +1,43 @@
+========================================================================
+            CLICK THIS FILE TO SEE TABS IN OMEGA!
+========================================================================
+
+Your icon is launching the WRONG program (control panel instead of web UI)
+
+TO SEE THE TABS I ADDED:
+
+Double-click this file:
+
+    START_OMEGA_WEB.bat
+
+This will:
+1. Start the web server
+2. Open browser to the CORRECT page
+3. Show TABS at the top
+
+========================================================================
+
+WHAT I EDITED:
+
+File: extracted_files_4/queen.html
+
+Changes:
+✓ Added 3 BIG TABS at top (🏠 OMEGA, ⚙️ SYSTEMS, 📱 SHARDS)
+✓ Added file upload button (📎)
+✓ Added system dropdown menu (☰)
+✓ Tab switching works
+✓ All features integrated
+
+========================================================================
+
+URL TO BOOKMARK:
+
+http://10.0.0.26:5002/queen
+
+Save this as your bookmark!
+
+========================================================================
+
+JUST RUN: START_OMEGA_WEB.bat
+
+And you'll see everything working with TABS!

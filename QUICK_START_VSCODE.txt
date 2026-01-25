@@ -1,0 +1,62 @@
+================================================================================
+                    OMEGA COMPLETE - VS CODE QUICK START
+================================================================================
+
+REQUIREMENT: Strictly use VS Code - no Cursor, no alternatives
+
+================================================================================
+
+FASTEST START:
+
+1. Open this folder in VS Code
+2. Press Ctrl+` (backtick) to open integrated terminal
+3. Run: python launch_omega_vscode.py
+4. Browser opens automatically with UI
+
+================================================================================
+
+ALTERNATIVE METHODS:
+
+Method 1: VS Code Build Task
+  - Press Ctrl+Shift+B
+  - Builds and runs in VS Code terminal
+  
+Method 2: VS Code Debug  
+  - Press Ctrl+Shift+D
+  - Select "OMEGA Complete System"
+  - Press F5
+
+Method 3: Direct Terminal
+  - Press Ctrl+` to open terminal
+  - Run: python omega_complete_server.py
+
+================================================================================
+
+OUTPUT LOCATIONS IN VS CODE:
+
+Terminal Output:      Ctrl+` (backtick)
+Debug Console:        Ctrl+Shift+Y
+Output Panel:         Ctrl+Shift+U
+Problems Panel:       Ctrl+Shift+M
+
+================================================================================
+
+FEATURES AVAILABLE:
+
+1. Shortened Chat (250px max)
+2. Self-Operation Panel (8 operations)
+3. Knowledge Access Panel (4 bases: GATE, KITT, COUNCIL, CORE)
+4. Extra Windows Panel (8 windows)
+5. All security active (Voice Lock, VPN, Firewall)
+6. All agents loaded (GATE, KITT, COUNCIL)
+7. 761 nodes operational
+
+================================================================================
+
+URL: http://127.0.0.1:5002/queen
+
+All output displays in VS Code - no external terminals needed.
+
+For full details: See VSCODE_INTEGRATION.md
+
+================================================================================

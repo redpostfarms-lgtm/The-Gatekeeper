@@ -1,24 +1,15 @@
 @echo off
-REM Omega System Startup Script for Windows
-cd /d "%~dp0"
+title OMEGA Enhanced - The Gatekeeper
+color 0A
+
 echo.
-echo ========================================
-echo   OMEGA SYSTEM - STARTING
-echo ========================================
+echo ========================================================================
+echo                     OMEGA ENHANCED SYSTEM LAUNCHER
+echo ========================================================================
 echo.
-echo Starting Omega Full Brain (Voice + Emotion)...
-echo Press Ctrl+C to stop
+echo  Starting OMEGA with all enhanced features...
 echo.
-REM Try py first (Windows Python Launcher), then python
-where py >nul 2>&1
-if %errorlevel% equ 0 (
-    py omega_full_brain.py
-) else (
-    python omega_full_brain.py
-)
-if errorlevel 1 (
-    echo.
-    echo ERROR: Omega failed to start
-    echo Check error messages above
-    pause
-)
+
+python start_omega_enhanced.py
+
+pause

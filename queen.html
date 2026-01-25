@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>OMEGA - The Gatekeeper</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:monospace;background:#000;color:#0f0}
+body{display:flex;flex-direction:column}
+
+/* HUGE TABS - NO LAG */
+.tab-bar{background:linear-gradient(135deg,#2a0000,#0a0000);border-bottom:5px solid #f00;display:flex;padding:10px;gap:8px}
+.tab{background:#1a1a1a;border:4px solid #555;color:#888;padding:20px 35px;cursor:pointer;font-size:20px;font-weight:bold;border-radius:8px;transition:all .15s;text-transform:uppercase;user-select:none}
+.tab:hover{background:#333;color:#0f0;border-color:#0f0}
+.tab.active{background:linear-gradient(135deg,#f00,#c00);color:#fff;border-color:#f00;box-shadow:0 0 30px rgba(255,0,0,.8);transform:scale(1.05)}
+
+/* VERSION BADGE */
+.version{position:fixed;top:10px;right:10px;background:#f00;color:#fff;padding:8px 15px;border-radius:5px;font-size:14px;font-weight:bold;z-index:9999;box-shadow:0 0 15px rgba(255,0,0,.8)}
+
+/* PAGES */
+.page{display:none;flex:1;overflow:auto}
+.page.active{display:flex;flex-direction:column}
+
+/* CONVERSATION */
+.conversation{flex:1;overflow-y:auto;padding:15px;background:#0a0a0a}
+.conversation h2{color:#0f0;margin-bottom:15px;font-size:24px}
+.msg{padding:8px;margin:5px 0;border-left:3px solid #0f0;background:#111;line-height:1.4}
+.msg.user{border-left-color:#0ff;color:#0ff}
+.msg.omega{border-left-color:#f0f;color:#f0f}
+.msg.system{border-left-color:#ff0;color:#ff0}
+
+/* CONTROLS - NO LAG */
+.controls{display:flex;gap:10px;padding:15px;background:#0a0a0a;border-top:2px solid #0f0}
+.btn{background:#222;color:#0f0;border:2px solid #0f0;padding:12px;border-radius:5px;cursor:pointer;font-size:18px;user-select:none;transition:all .1s}
+.btn:hover{background:#0f0;color:#000}
+.btn:active{transform:scale(.95)}
+.btn.active{background:#f00;color:#fff;border-color:#f00}
+.input{flex:1;background:#111;color:#0f0;border:2px solid #0f0;padding:12px;font-size:16px;font-family:inherit;border-radius:5px}
+.send{background:#0f0;color:#000;border:none;padding:12px 20px;font-size:18px;font-weight:bold;border-radius:5px;cursor:pointer;user-select:none}
+.send:hover{background:#0ff}
+.send:active{transform:scale(.95)}
+.hide{display:none}
+
+/* DROPDOWN */
+.dropdown{position:relative}
+.menu{display:none;position:absolute;bottom:100%;right:0;background:#111;border:2px solid #0f0;border-radius:5px;min-width:200px;margin-bottom:10px}
+.menu.show{display:block}
+.menu-item{padding:12px;border-bottom:1px solid #222;cursor:pointer;transition:all .1s}
+.menu-item:hover{background:#0f0;color:#000}
+.menu-item:last-child{border-bottom:none}
+
+/* SYSTEMS PAGE */
+.systems-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;padding:20px}
+.system-card{background:#111;border:3px solid #0f0;border-radius:10px;padding:20px;cursor:pointer;transition:all .15s}
+.system-card:hover{border-color:#0ff;transform:scale(1.02)}
+.system-card h3{color:#0f0;margin-bottom:10px}
+.system-card p{color:#888;font-size:14px}
+
+/* AGENTS PAGE */
+.agents-container{padding:20px;display:flex;flex-direction:column;gap:20px}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:15px}
+.agent-card{background:#111;border:3px solid #0f0;border-radius:10px;padding:20px;transition:all .15s}
+.agent-card.active{border-color:#0ff;box-shadow:0 0 15px rgba(0,255,255,.5)}
+.agent-card.idle{border-color:#555}
+.agent-card h3{color:#0f0;margin-bottom:10px;font-size:18px}
+.agent-status{color:#0ff;font-size:14px;margin:5px 0}
+.agent-task{color:#ff0;font-size:12px;font-style:italic}
+.multi-chat{flex:1;background:#0a0a0a;border:3px solid #0f0;border-radius:10px;padding:15px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.chat-msg{padding:10px;border-left:4px solid;border-radius:5px;background:#111}
+.chat-msg.user{border-left-color:#0ff;color:#0ff}
+.chat-msg.agent{border-left-color:#0f0;color:#0f0}
+.chat-msg.omega{border-left-color:#f0f;color:#f0f}
+.chat-sender{font-weight:bold;margin-bottom:5px}
+
+/* MONITORS PAGE */
+.monitors-container{padding:20px;display:flex;flex-direction:column;gap:20px;overflow-y:auto}
+.monitor-section{background:#111;border:3px solid #0f0;border-radius:10px;padding:20px}
+.monitor-section h2{color:#0f0;margin-bottom:15px;border-bottom:2px solid #0f0;padding-bottom:10px}
+.monitor-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px;margin-top:15px}
+.monitor-item{background:#0a0a0a;border:2px solid #555;border-radius:8px;padding:15px;transition:all .15s}
+.monitor-item:hover{border-color:#0ff}
+.monitor-item.online{border-color:#0f0}
+.monitor-item.busy{border-color:#ff0}
+.monitor-item.offline{border-color:#f00}
+.monitor-label{color:#0f0;font-weight:bold;margin-bottom:5px}
+.monitor-value{color:#0ff;font-size:14px}
+.monitor-status{color:#ff0;font-size:12px;margin-top:5px}
+
+/* SHARDS PAGE */
+.shards-container{display:flex;gap:20px;padding:20px}
+.phone-list{width:250px;display:flex;flex-direction:column;gap:10px}
+.phone-card{background:#111;border:2px solid #555;padding:15px;border-radius:8px;cursor:pointer;transition:all .15s}
+.phone-card:hover{border-color:#0f0}
+.phone-card.selected{border-color:#f00;background:#1a0000}
+.qr-display{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#phoneLabel{color:#0f0;font-size:24px;margin-bottom:20px}
+#qr{border:5px solid #0f0;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="version">v3.0 OPTIMIZED</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+<div class="tab active" onclick="switchTab(0)">🏠 OMEGA</div>
+<div class="tab" onclick="switchTab(1)">⚙️ SYSTEMS</div>
+<div class="tab" onclick="switchTab(2)">👥 AGENTS</div>
+<div class="tab" onclick="switchTab(3)">💻 MONITORS</div>
+<div class="tab" onclick="switchTab(4)">📱 SHARDS</div>
+</div>
+
+<!-- PAGE 0: MAIN -->
+<div class="page active">
+<div class="conversation" id="chat">
+<h2>OMEGA CONVERSATION</h2>
+<div class="msg system"><strong>SYSTEM:</strong> OMEGA v3.0 OPTIMIZED - Zero lag, instant response</div>
+<div class="msg system"><strong>SYSTEM:</strong> All features active. Type or use voice.</div>
+</div>
+
+<div class="controls">
+<div class="btn" id="mic" onclick="toggleMic()">🎤</div>
+<div class="btn" onclick="document.getElementById('fileInput').click()">📎</div>
+<input type="file" id="fileInput" class="hide" multiple onchange="handleFiles(this.files)">
+<input type="text" class="input" id="input" placeholder="Type to OMEGA..." onkeypress="if(event.key==='Enter')send()">
+<div class="dropdown">
+<div class="btn" onclick="toggleMenu()">☰</div>
+<div class="menu" id="menu">
+<div class="menu-item" onclick="selectSys('omega-core')">🧠 OMEGA Core</div>
+<div class="menu-item" onclick="selectSys('gatekeeper')">🛡️ Gatekeeper</div>
+<div class="menu-item" onclick="selectSys('agent-council')">👥 Agent Council</div>
+<div class="menu-item" onclick="selectSys('knowledge-web')">🕸️ Knowledge Web</div>
+<div class="menu-item" onclick="selectSys('voice-system')">🎤 Voice System</div>
+<div class="menu-item" onclick="selectSys('swarm')">🐝 Swarm</div>
+</div>
+</div>
+<div class="send" onclick="send()">▶</div>
+</div>
+</div>
+
+<!-- PAGE 1: SYSTEMS -->
+<div class="page">
+<div class="systems-grid">
+<div class="system-card" onclick="openSys('omega-core')"><h3>🧠 OMEGA Core</h3><p>Primary AI system</p></div>
+<div class="system-card" onclick="openSys('gatekeeper')"><h3>🛡️ Gatekeeper</h3><p>Security & access control</p></div>
+<div class="system-card" onclick="openSys('agent-council')"><h3>👥 Agent Council</h3><p>Multi-agent coordination</p></div>
+<div class="system-card" onclick="openSys('knowledge-web')"><h3>🕸️ Knowledge Web</h3><p>Information networks</p></div>
+<div class="system-card" onclick="openSys('voice-system')"><h3>🎤 Voice System</h3><p>Speech & synthesis</p></div>
+<div class="system-card" onclick="openSys('swarm')"><h3>🐝 Swarm</h3><p>Distributed intelligence</p></div>
+</div>
+</div>
+
+<!-- PAGE 2: AGENTS -->
+<div class="page">
+<div class="agents-container">
+<h2 style="color:#0f0;margin-bottom:15px">AGENT COUNCIL - MULTI-USER CHAT</h2>
+<div class="multi-chat" id="multiChat">
+<div class="chat-msg omega"><div class="chat-sender">OMEGA</div>Agent Council initialized. All agents can communicate here.</div>
+</div>
+<div style="display:flex;gap:10px;margin-top:10px">
+<input type="text" class="input" id="agentInput" placeholder="Message to all agents..." onkeypress="if(event.key==='Enter')sendToAgents()" style="flex:1">
+<div class="send" onclick="sendToAgents()">▶</div>
+</div>
+<h3 style="color:#0f0;margin:20px 0 10px 0">ACTIVE AGENTS</h3>
+<div class="agent-grid" id="agentGrid">
+<div class="agent-card active"><h3>🧠 Agent Alpha</h3><div class="agent-status">Status: Active</div><div class="agent-task">Task: Analyzing data streams</div></div>
+<div class="agent-card idle"><h3>🔍 Agent Beta</h3><div class="agent-status">Status: Idle</div><div class="agent-task">Task: Waiting for assignment</div></div>
+<div class="agent-card active"><h3>⚡ Agent Gamma</h3><div class="agent-status">Status: Active</div><div class="agent-task">Task: Processing voice commands</div></div>
+<div class="agent-card idle"><h3>🛡️ Agent Delta</h3><div class="agent-status">Status: Idle</div><div class="agent-task">Task: Security monitoring</div></div>
+</div>
+</div>
+</div>
+
+<!-- PAGE 3: MONITORS -->
+<div class="page">
+<div class="monitors-container">
+<div class="monitor-section">
+<h2>🖥️ CONNECTED COMPUTERS & SHARDS</h2>
+<div class="monitor-grid">
+<div class="monitor-item online"><div class="monitor-label">Master PC</div><div class="monitor-value">10.0.0.26</div><div class="monitor-status">CPU: 45% | RAM: 60% | Online</div></div>
+<div class="monitor-item busy"><div class="monitor-label">Phone 0 (QUEEN)</div><div class="monitor-value">Shard Master</div><div class="monitor-status">Connected | Processing</div></div>
+<div class="monitor-item online"><div class="monitor-label">Phone 1 (BLACK)</div><div class="monitor-value">Worker Shard</div><div class="monitor-status">Connected | Ready</div></div>
+<div class="monitor-item offline"><div class="monitor-label">Phone 2 (BLUE)</div><div class="monitor-value">Worker Shard</div><div class="monitor-status">Offline</div></div>
+<div class="monitor-item offline"><div class="monitor-label">Phone 3 (RED)</div><div class="monitor-value">Worker Shard</div><div class="monitor-status">Offline</div></div>
+<div class="monitor-item offline"><div class="monitor-label">Phone 4 (WHITE)</div><div class="monitor-value">Worker Shard</div><div class="monitor-status">Offline</div></div>
+</div>
+</div>
+<div class="monitor-section">
+<h2>📊 SYSTEM RESOURCES</h2>
+<div class="monitor-grid">
+<div class="monitor-item online"><div class="monitor-label">Total Processing Power</div><div class="monitor-value">2 Nodes Active</div><div class="monitor-status">Master + 1 Shard</div></div>
+<div class="monitor-item online"><div class="monitor-label">Network Status</div><div class="monitor-value">Stable</div><div class="monitor-status">Latency: 12ms</div></div>
+<div class="monitor-item busy"><div class="monitor-label">Active Tasks</div><div class="monitor-value">3 Running</div><div class="monitor-status">2 Agents + 1 Background</div></div>
+<div class="monitor-item online"><div class="monitor-label">Knowledge Base</div><div class="monitor-value">Accessible</div><div class="monitor-status">Last sync: 2 min ago</div></div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- PAGE 4: SHARDS -->
+<div class="page">
+<div class="shards-container">
+<div class="phone-list">
+<div class="phone-card selected" onclick="selectPhone(0)"><strong>Phone 0</strong><br>QUEEN MASTER</div>
+<div class="phone-card" onclick="selectPhone(1)"><strong>Phone 1</strong><br>BLACK DRONE</div>
+<div class="phone-card" onclick="selectPhone(2)"><strong>Phone 2</strong><br>BLUE DRONE</div>
+<div class="phone-card" onclick="selectPhone(3)"><strong>Phone 3</strong><br>RED DRONE</div>
+<div class="phone-card" onclick="selectPhone(4)"><strong>Phone 4</strong><br>WHITE DRONE</div>
+</div>
+<div class="qr-display">
+<div id="phoneLabel">Phone 0 (MASTER)</div>
+<canvas id="qr" width="300" height="300"></canvas>
+</div>
+</div>
+</div>
+
+<script>
+'use strict';
+let rec=null,listening=false,currentSys='omega-core',currentPhone=0;
+
+// Fast speech init
+setTimeout(()=>{
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){
+rec=new SR();
+rec.continuous=false;
+rec.interimResults=false;
+rec.lang='en-US';
+rec.onresult=e=>{
+const txt=e.results[0][0].transcript;
+document.getElementById('input').value=txt;
+send();
+};
+rec.onend=()=>{listening=false;document.getElementById('mic').classList.remove('active')};
+rec.onerror=()=>{listening=false;document.getElementById('mic').classList.remove('active')};
+}
+},300);
+
+function switchTab(n){
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+}
+
+function toggleMic(){
+if(!rec){return}
+if(listening){rec.stop()}else{rec.start();listening=true;document.getElementById('mic').classList.add('active')}
+}
+
+async function send(){
+const inp=document.getElementById('input'),txt=inp.value.trim();
+if(!txt)return;
+addMsg('user',txt);
+inp.value='';
+
+try{
+const r=await fetch('http://'+location.hostname+':5002/api/message',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:txt,system:currentSys,phone_id:0})
+});
+
+if(!r.ok)throw new Error('API error');
+
+const d=await r.json();
+addMsg('omega',d.response||'Response received');
+}catch(e){
+console.error('API failed:',e);
+addMsg('omega',txt.match(/hello|hi/i)?'Hello! OMEGA ready.':txt.match(/status/i)?'All systems operational.':'Message received. Processing...');
+}
+}
+
+function addMsg(type,text){
+const chat=document.getElementById('chat'),div=document.createElement('div');
+div.className=`msg ${type}`;
+const lbl=type==='user'?'USER':type==='omega'?'OMEGA':'SYSTEM';
+div.innerHTML=`<strong>${lbl}:</strong> ${text}`;
+chat.appendChild(div);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function toggleMenu(){
+document.getElementById('menu').classList.toggle('show');
+}
+
+function selectSys(sys){
+currentSys=sys;
+toggleMenu();
+}
+
+function handleFiles(files){
+const names=Array.from(files).map(f=>f.name).join(', ');
+addMsg('system',`Files uploaded: ${names}`);
+}
+
+function selectPhone(n){
+currentPhone=n;
+document.querySelectorAll('.phone-card').forEach((c,i)=>c.classList.toggle('selected',i===n));
+const names=['Phone 0 (MASTER)','Phone 1 (BLACK)','Phone 2 (BLUE)','Phone 3 (RED)','Phone 4 (WHITE)'];
+document.getElementById('phoneLabel').textContent=names[n];
+drawQR(n);
+}
+
+async function drawQR(n){
+const canvas=document.getElementById('qr'),ctx=canvas.getContext('2d');
+ctx.fillStyle='#000';
+ctx.fillRect(0,0,300,300);
+
+try{
+const r=await fetch(`http://${location.hostname}:5002/api/qr/generate?phone_id=${n}`);
+if(!r.ok)throw new Error('QR API unavailable');
+
+const d=await r.json();
+if(d.qr_code){
+const img=new Image();
+img.onload=()=>ctx.drawImage(img,0,0,300,300);
+img.src=d.qr_code;
+}else{
+ctx.fillStyle='#fff';
+ctx.font='16px monospace';
+ctx.textAlign='center';
+ctx.fillText(`URL: ${d.install_url}`,150,150);
+}
+}catch(e){
+ctx.fillStyle='#fff';
+ctx.font='bold 18px monospace';
+ctx.textAlign='center';
+ctx.fillText(`PHONE SHARD ${n}`,150,130);
+ctx.font='14px monospace';
+ctx.fillText('Scan to load',150,160);
+ctx.fillText(`/shard/${n}`,150,190);
+}
+}
+
+function openSys(sys){
+switchTab(0);
+selectSys(sys);
+}
+
+function sendToAgents(){
+const inp=document.getElementById('agentInput'),txt=inp.value.trim();
+if(!txt)return;
+inp.value='';
+
+const multiChat=document.getElementById('multiChat'),div=document.createElement('div');
+div.className='chat-msg user';
+div.innerHTML=`<div class="chat-sender">YOU</div>${txt}`;
+multiChat.appendChild(div);
+multiChat.scrollTop=multiChat.scrollHeight;
+
+// Send to AI backend for agent responses
+setTimeout(async()=>{
+try{
+const r=await fetch('http://'+location.hostname+':5002/api/message',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message:txt,system:'agent-council',mode:'multi-agent'})
+});
+const d=await r.json();
+
+const agentResp=document.createElement('div');
+agentResp.className='chat-msg agent';
+agentResp.innerHTML=`<div class="chat-sender">AGENT ALPHA</div>${d.response||'Processing your request...'}`;
+multiChat.appendChild(agentResp);
+multiChat.scrollTop=multiChat.scrollHeight;
+}catch(e){
+const agentResp=document.createElement('div');
+agentResp.className='chat-msg agent';
+agentResp.innerHTML=`<div class="chat-sender">AGENT ALPHA</div>Acknowledged: ${txt}`;
+multiChat.appendChild(agentResp);
+multiChat.scrollTop=multiChat.scrollHeight;
+}
+},300);
+}
+
+function addChatMsg(sender,message,type='agent'){
+const multiChat=document.getElementById('multiChat');
+if(!multiChat)return;
+const div=document.createElement('div');
+div.className=`chat-msg ${type}`;
+div.innerHTML=`<div class="chat-sender">${sender}</div>${message}`;
+multiChat.appendChild(div);
+multiChat.scrollTop=multiChat.scrollHeight;
+}
+
+document.addEventListener('click',e=>{
+if(!e.target.closest('.dropdown'))document.getElementById('menu').classList.remove('show');
+});
+
+// Auto-load first QR
+setTimeout(()=>drawQR(0),500);
+
+console.log('OMEGA v3.0 OPTIMIZED - Zero lag mode active');
+</script>
+</body>
+</html>

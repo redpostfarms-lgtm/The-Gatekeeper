@@ -1,0 +1,49 @@
+========================================================================
+                    TABS ARE NOW IN THE FILE!
+========================================================================
+
+I've edited the file: extracted_files_4/queen.html
+
+This is the ACTUAL file your OMEGA is using.
+
+TO SEE THE CHANGES:
+
+1. CLOSE your current OMEGA window (the one with "OMEGA - The Gatekeeper")
+
+2. Stop the Python server:
+   - Find the Python terminal window
+   - Press Ctrl+C to stop it
+
+3. Restart OMEGA:
+   - Double-click: LAUNCH_OMEGA.bat
+   - Choose option [1] Local Network
+
+4. Wait for browser to open
+
+YOU WILL NOW SEE:
+
+[🏠 OMEGA] [⚙️ SYSTEMS] [📱 SHARDS]  ← BIG RED TABS AT TOP!
+
+Plus:
+- 📎 File upload button
+- ☰ System dropdown menu
+- Tab switching working
+
+========================================================================
+
+CHANGES MADE TO: extracted_files_4/queen.html
+
+✓ Added 3 big tabs at top
+✓ Added file upload button (📎)
+✓ Added system dropdown (☰)
+✓ Tab content for SYSTEMS page
+✓ Tab content for SHARDS (QR codes)
+✓ JavaScript for tab switching
+✓ JavaScript for file upload
+✓ JavaScript for system selection
+
+========================================================================
+
+JUST RESTART THE SERVER AND YOU'LL SEE EVERYTHING!
+
+Ctrl+C in Python terminal → Run LAUNCH_OMEGA.bat again

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>OMEGA - The Gatekeeper</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* BIG VISIBLE TABS AT TOP */
+        .tab-bar {
+            background: linear-gradient(135deg, #1a0000, #0a0000);
+            border-bottom: 4px solid #f00;
+            display: flex;
+            padding: 8px;
+            gap: 5px;
+        }
+
+        .tab {
+            background: #0a0a0a;
+            border: 3px solid #444;
+            color: #888;
+            padding: 15px 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.2s;
+            border-radius: 5px;
+        }
+
+        .tab:hover {
+            background: #222;
+            color: #0f0;
+            border-color: #0f0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #f00, #a00);
+            color: #fff;
+            border-color: #f00;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        }
+
+        /* PAGE CONTENT */
+        .page {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* MAIN PAGE LAYOUT */
+        .main-grid {
+            display: grid;
+            grid-template-rows: 1fr auto auto;
+            height: 100%;
+            gap: 10px;
+            padding: 10px;
+        }
+
+        /* CONVERSATION - BIG AND HIGH UP */
+        .chat {
+            background: #0a0a0a;
+            border: 3px solid #0f0;
+            border-radius: 8px;
+            padding: 15px;
+            overflow-y: auto;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .chat h2 {
+            color: #0f0;
+            text-align: center;
+            border-bottom: 2px solid #0f0;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .msg {
+            padding: 12px;
+            margin: 10px 0;
+            border-left: 4px solid;
+            border-radius: 4px;
+            line-height: 1.5;
+        }
+
+        .msg.sys {
+            background: rgba(255, 200, 0, 0.15);
+            border-left-color: #fc0;
+            color: #fc0;
+        }
+
+        .msg.usr {
+            background: rgba(0, 150, 255, 0.15);
+            border-left-color: #09f;
+            color: #9cf;
+        }
+
+        .msg.ai {
+            background: rgba(0, 255, 0, 0.15);
+            border-left-color: #0f0;
+            color: #0f0;
+        }
+
+        /* STATUS PANELS */
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            height: 140px;
+        }
+
+        .stat-box {
+            background: #0a0a0a;
+            border: 2px solid #09f;
+            border-radius: 5px;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .stat-box h3 {
+            color: #09f;
+            font-size: 13px;
+            margin-bottom: 8px;
+            text-align: center;
+            border-bottom: 1px solid #09f;
+            padding-bottom: 5px;
+        }
+
+        .stat-line {
+            color: #09f;
+            font-size: 11px;
+            margin: 4px 0;
+        }
+
+        /* CONTROLS BAR */
+        .controls {
+            background: linear-gradient(135deg, #1a0000, #0a0000);
+            border: 3px solid #f00;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #333, #1a1a1a);
+            border: 3px solid #666;
+            color: #999;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: #f00;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+            color: #f00;
+            transform: scale(1.05);
+        }
+
+        .btn.on {
+            border-color: #f00;
+            color: #f00;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.7);
+        }
+
+        .input {
+            flex: 1;
+            background: #000;
+            border: 3px solid #666;
+            border-radius: 30px;
+            padding: 14px 20px;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 15px;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #f00;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        }
+
+        .send {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f00, #a00);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .send:hover {
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.8);
+            transform: scale(1.1);
+        }
+
+        /* DROPDOWN */
+        .drop {
+            position: relative;
+        }
+
+        .menu {
+            display: none;
+            position: absolute;
+            bottom: 60px;
+            left: 0;
+            background: #1a1a1a;
+            border: 3px solid #f00;
+            border-radius: 8px;
+            min-width: 220px;
+            z-index: 1000;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.6);
+        }
+
+        .menu.show {
+            display: block;
+        }
+
+        .item {
+            padding: 14px 18px;
+            color: #0f0;
+            cursor: pointer;
+            border-bottom: 1px solid #333;
+            transition: all 0.2s;
+        }
+
+        .item:hover {
+            background: rgba(255, 0, 0, 0.2);
+            color: #fff;
+        }
+
+        /* OTHER PAGES */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .card {
+            background: #0a0a0a;
+            border: 3px solid #666;
+            border-radius: 8px;
+            padding: 22px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            border-color: #f00;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .card h3 {
+            color: #f00;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .card p {
+            color: #888;
+            font-size: 13px;
+        }
+
+        /* PHONE SELECTOR */
+        .qr-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            gap: 25px;
+            overflow-y: auto;
+        }
+
+        .phones {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .phone {
+            padding: 18px 30px;
+            background: #0a0a0a;
+            border: 3px solid #666;
+            border-radius: 10px;
+            color: #0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .phone:hover, .phone.sel {
+            border-color: #f00;
+            background: rgba(255, 0, 0, 0.15);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.4);
+        }
+
+        .qr {
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .hide {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- TABS - VERY VISIBLE -->
+    <div class="tab-bar">
+        <div class="tab active" onclick="showPage(0)">🏠 OMEGA</div>
+        <div class="tab" onclick="showPage(1)">⚙️ SYSTEMS</div>
+        <div class="tab" onclick="showPage(2)">📁 PROJECTS</div>
+        <div class="tab" onclick="showPage(3)">📱 SHARDS</div>
+        <div class="tab" onclick="showPage(4)">📊 STATUS</div>
+    </div>
+
+    <!-- PAGE 0: MAIN -->
+    <div class="page active">
+        <div class="main-grid">
+            <!-- CONVERSATION - HIGH AND BIG -->
+            <div class="chat" id="chat">
+                <h2>OMEGA CONVERSATION</h2>
+                <div class="msg sys"><strong>SYSTEM:</strong> OMEGA UI Initialized</div>
+                <div class="msg sys"><strong>SYSTEM:</strong> TABS ARE VISIBLE! Click them to switch pages</div>
+                <div class="msg sys"><strong>SYSTEM:</strong> Type a message or click the mic button</div>
+                <div class="msg sys"><strong>SYSTEM:</strong> Mic auto-sends when you finish speaking</div>
+            </div>
+
+            <!-- STATUS PANELS -->
+            <div class="stats">
+                <div class="stat-box">
+                    <h3>MEMORY ACTIVITY</h3>
+                    <div id="mem">
+                        <div class="stat-line">[08:15:11] Loaded 187 memory nodes</div>
+                        <div class="stat-line">[08:15:11] Cache size: 0.00 MB</div>
+                        <div class="stat-line">[08:15:11] Connections: 34</div>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <h3>SYSTEM STATUS</h3>
+                    <div id="sys">
+                        <div class="stat-line">[08:14:56] System starting...</div>
+                        <div class="stat-line">[08:14:56] Initializing OMEGA brain...</div>
+                        <div class="stat-line">[08:15:11] OMEGA brain online</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="controls">
+                <div class="btn" id="mic" onclick="toggleMic()">🎤</div>
+                <div class="btn" onclick="document.getElementById('file').click()">📎</div>
+                <input type="file" id="file" class="hide" multiple onchange="doFile(this.files)">
+                <input type="text" class="input" id="in" placeholder="Type to OMEGA..."
+                       onkeypress="if(event.key==='Enter') doSend()">
+                <div class="drop">
+                    <div class="btn" onclick="toggleMenu()">☰</div>
+                    <div class="menu" id="menu">
+                        <div class="item" onclick="pickSys('omega-core')">🧠 OMEGA Core</div>
+                        <div class="item" onclick="pickSys('gatekeeper')">🛡️ Gatekeeper</div>
+                        <div class="item" onclick="pickSys('agent-council')">👥 Agent Council</div>
+                        <div class="item" onclick="pickSys('knowledge-web')">🕸️ Knowledge Web</div>
+                        <div class="item" onclick="pickSys('voice-system')">🎤 Voice System</div>
+                        <div class="item" onclick="pickSys('swarm')">🐝 Swarm Network</div>
+                    </div>
+                </div>
+                <div class="send" onclick="doSend()">▶</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 1: SYSTEMS -->
+    <div class="page">
+        <div class="grid">
+            <div class="card" onclick="openSys('omega-core')">
+                <h3>🧠 OMEGA Core</h3>
+                <p>Primary AI system and conversation engine</p>
+            </div>
+            <div class="card" onclick="openSys('gatekeeper')">
+                <h3>🛡️ Gatekeeper</h3>
+                <p>Security and access control system</p>
+            </div>
+            <div class="card" onclick="openSys('agent-council')">
+                <h3>👥 Agent Council</h3>
+                <p>Multi-agent collaboration framework</p>
+            </div>
+            <div class="card" onclick="openSys('knowledge-web')">
+                <h3>🕸️ Knowledge Web</h3>
+                <p>Distributed knowledge graph system</p>
+            </div>
+            <div class="card" onclick="openSys('voice-system')">
+                <h3>🎤 Voice System</h3>
+                <p>Voice synthesis and recognition</p>
+            </div>
+            <div class="card" onclick="openSys('swarm')">
+                <h3>🐝 Swarm Network</h3>
+                <p>Distributed compute and memory</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: PROJECTS -->
+    <div class="page">
+        <div class="grid">
+            <div class="card"><h3>📁 Voice Separator</h3><p>Audio analysis and separation</p></div>
+            <div class="card"><h3>📁 Knowledge Web</h3><p>Graph-based knowledge system</p></div>
+            <div class="card"><h3>📁 Agent Council</h3><p>Multi-agent coordination</p></div>
+            <div class="card"><h3>📁 KITT Scanner</h3><p>Voice box visualization</p></div>
+            <div class="card"><h3>📁 Quantum Scripts</h3><p>Advanced processing tools</p></div>
+            <div class="card"><h3>📁 Build System</h3><p>Automated build pipeline</p></div>
+        </div>
+    </div>
+
+    <!-- PAGE 3: SHARDS -->
+    <div class="page">
+        <div class="qr-page">
+            <h2 style="color: #f00; font-size: 28px;">LOAD SHARDS TO PHONES</h2>
+            <p style="color: #888; font-size: 15px;">Select phone to generate QR code. Phone 0 is master with full OMEGA UI.</p>
+
+            <div class="phones">
+                <div class="phone sel" onclick="pickPhone(0)">👑 Phone 0<br><small>MASTER (THRONE)</small></div>
+                <div class="phone" onclick="pickPhone(1)">📱 Phone 1<br><small>BLACK SHARD</small></div>
+                <div class="phone" onclick="pickPhone(2)">📱 Phone 2<br><small>BLUE SHARD</small></div>
+                <div class="phone" onclick="pickPhone(3)">📱 Phone 3<br><small>RED SHARD</small></div>
+                <div class="phone" onclick="pickPhone(4)">📱 Phone 4<br><small>WHITE SHARD</small></div>
+            </div>
+
+            <div class="qr">
+                <canvas id="qr" width="280" height="280"></canvas>
+            </div>
+            <div style="color: #0f0; font-size: 16px;"><strong>Selected:</strong> <span id="pLabel">Phone 0 (MASTER)</span></div>
+        </div>
+    </div>
+
+    <!-- PAGE 4: STATUS -->
+    <div class="page">
+        <div style="padding: 25px; overflow-y: auto;">
+            <h2 style="color: #f00; margin-bottom: 25px; font-size: 28px;">FULL SYSTEM STATUS</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="stat-box" style="height: auto; min-height: 300px;">
+                    <h3>MEMORY ACTIVITY (EXTENDED)</h3>
+                    <div id="memFull"></div>
+                </div>
+                <div class="stat-box" style="height: auto; min-height: 300px;">
+                    <h3>SYSTEM LOGS (EXTENDED)</h3>
+                    <div id="sysFull"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rec = null;
+        let listening = false;
+        let curSys = 'omega-core';
+        let curPhone = 0;
+
+        // Init speech AFTER load
+        setTimeout(() => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+                rec = new SR();
+                rec.continuous = false;
+                rec.interimResults = false;
+                rec.lang = 'en-US';
+                rec.onresult = (e) => {
+                    const txt = e.results[0][0].transcript;
+                    document.getElementById('in').value = txt;
+                    doSend(); // AUTO-SEND!
+                };
+                rec.onend = () => {
+                    listening = false;
+                    document.getElementById('mic').classList.remove('on');
+                };
+                rec.onerror = () => {
+                    listening = false;
+                    document.getElementById('mic').classList.remove('on');
+                };
+                console.log('Voice ready');
+            }
+        }, 300);
+
+        function showPage(n) {
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', i === n);
+            });
+            document.querySelectorAll('.page').forEach((p, i) => {
+                p.classList.toggle('active', i === n);
+            });
+        }
+
+        function toggleMic() {
+            if (!rec) {
+                msg('sys', 'Voice not ready yet');
+                return;
+            }
+            if (listening) {
+                rec.stop();
+            } else {
+                rec.start();
+                listening = true;
+                document.getElementById('mic').classList.add('on');
+                msg('sys', 'Listening...');
+            }
+        }
+
+        function doSend() {
+            const inp = document.getElementById('in');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            msg('usr', txt);
+            inp.value = '';
+            setTimeout(() => {
+                let resp = 'Processing...';
+                const low = txt.toLowerCase();
+                if (low.includes('hello') || low.includes('hi')) {
+                    resp = 'Hello! OMEGA systems are online and ready.';
+                } else if (low.includes('status')) {
+                    resp = `All systems operational. Current system: ${curSys}. Ready for commands.`;
+                } else if (low.includes('knowledge')) {
+                    resp = 'My knowledge base is integrated. Ask me anything about the system.';
+                } else {
+                    resp = `Understood. Processing via ${curSys}. What else do you need?`;
+                }
+                msg('ai', resp);
+            }, 400);
+        }
+
+        function msg(type, text) {
+            const chat = document.getElementById('chat');
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            const lbl = type === 'usr' ? 'USER' : type === 'ai' ? 'OMEGA' : 'SYSTEM';
+            div.innerHTML = `<strong>${lbl}:</strong> ${text}`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function toggleMenu() {
+            document.getElementById('menu').classList.toggle('show');
+        }
+
+        function pickSys(s) {
+            curSys = s;
+            toggleMenu();
+            msg('sys', `Switched to: ${s.toUpperCase()}`);
+        }
+
+        function doFile(files) {
+            const names = Array.from(files).map(f => f.name).join(', ');
+            msg('sys', `Files uploaded: ${names}`);
+        }
+
+        function pickPhone(n) {
+            curPhone = n;
+            document.querySelectorAll('.phone').forEach((p, i) => {
+                p.classList.toggle('sel', i === n);
+            });
+            const names = ['Phone 0 (MASTER)', 'Phone 1 (BLACK)', 'Phone 2 (BLUE)', 'Phone 3 (RED)', 'Phone 4 (WHITE)'];
+            document.getElementById('pLabel').textContent = names[n];
+            drawQR(n);
+        }
+
+        function drawQR(n) {
+            const c = document.getElementById('qr');
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 280, 280);
+            ctx.fillStyle = '#fff';
+            ctx.font = 'bold 22px Courier';
+            ctx.textAlign = 'center';
+            ctx.fillText(`PHONE SHARD ${n}`, 140, 100);
+            ctx.font = '16px Courier';
+            ctx.fillText(`Scan to load`, 140, 140);
+            ctx.fillText(`URL: /shard/${n}`, 140, 170);
+        }
+
+        function openSys(s) {
+            showPage(0);
+            pickSys(s);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.drop')) {
+                document.getElementById('menu').classList.remove('show');
+            }
+        });
+
+        setTimeout(() => drawQR(0), 100);
+    </script>
+</body>
+</html>

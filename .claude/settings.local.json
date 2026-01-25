@@ -1,0 +1,32 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(grep:*)",
+      "Bash(find:*)",
+      "Bash(ls:*)",
+      "Bash(python:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(ps:*)",
+      "Bash(cmd /c VERIFY_NEW_UI.bat)",
+      "Bash(tasklist /FI \"IMAGENAME eq python.exe\" /FO CSV)",
+      "Bash(cmd /c 'tasklist /FI \"\"IMAGENAME eq python.exe\"\"')",
+      "Bash(tasklist /FI \"WINDOWTITLE eq OMEGA*\" /V /FO CSV)",
+      "Bash(powershell -Command \"$sh = New-Object -ComObject WScript.Shell; $shortcut = $sh.CreateShortcut\\(''C:\\\\Users\\\\Drakalich\\\\Desktop\\\\OMEGA System.lnk''\\); Write-Output $shortcut.TargetPath; Write-Output $shortcut.Arguments\")",
+      "Bash(powershell -ExecutionPolicy Bypass -File read_shortcut.ps1)",
+      "Bash(powershell -ExecutionPolicy Bypass -File update_icon.ps1)",
+      "Bash(tasklist:*)",
+      "Bash(cmd /c \"tasklist | findstr python\")",
+      "Bash(dir:*)",
+      "Bash(test:*)",
+      "Bash(timeout:*)",
+      "Bash(curl:*)",
+      "Bash(taskkill:*)",
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$\\(cat <<''EOF''\nfeat: Integrate complete OMEGA system with all security and agents\n\nComplete integration includes:\n- Communication Lock \\(voice security system\\) - ACTIVE\n- VPN system \\(multi-provider, always-on\\) - AVAILABLE  \n- Firewall rules - ACTIVE\n- Original agents in first slots:\n  * Slot 1: GATE \\(Master IT Agent - 98% proficiency\\)\n  * Slot 2: KITT \\(User Interface Shield - Full Omega access\\)\n  * Slot 3: COUNCIL \\(6 specialized learning agents\\)\n- All agent knowledge bases accessible and active\n- Self-awareness and self-repair capabilities\n- 760 nodes discovered and loaded\n- Complete system tested with 0 errors\n\nFiles:\n- omega_integrated_core.py: Self-aware core with memory, tools, knowledge\n- omega_complete_system.py: Full integration with security & agents\n- omega_complete_server.py: HTTP server with all capabilities\n- OMEGA_COMPLETE_INTEGRATED.txt: Complete documentation\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(powershell -Command \"\n$shell = New-Object -ComObject WScript.Shell\n$shortcut = $shell.CreateShortcut\\(''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\determined-jennings\\\\Organized_Files\\\\Shortcuts\\\\Omega.lnk''\\)\n$shortcut.TargetPath = ''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\determined-jennings\\\\START_OMEGA_COMPLETE.bat''\n$shortcut.WorkingDirectory = ''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\determined-jennings''\n$shortcut.Description = ''OMEGA Complete System - All Security & Agents''\n$shortcut.Save\\(\\)\nWrite-Output ''Shortcut updated successfully''\n\")",
+      "Bash(git commit:*)",
+      "Bash(powershell -Command \"$WS = New-Object -ComObject WScript.Shell; $SC = $WS.CreateShortcut\\(''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\Organized_Files\\\\Shortcuts\\\\Omega.lnk''\\); $SC.TargetPath = ''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\determined-jennings\\\\LAUNCH_OMEGA.bat''; $SC.WorkingDirectory = ''C:\\\\Users\\\\Drakalich\\\\.claude-worktrees\\\\The Gatekeeper\\\\determined-jennings''; $SC.Save\\(\\); Write-Host ''Shortcut updated successfully''\")"
+    ]
+  }
+}

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>OMEGA - The Gatekeeper</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #0f0;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* HUGE VISIBLE TABS */
+        .tab-bar {
+            background: linear-gradient(135deg, #2a0000, #0a0000);
+            border-bottom: 5px solid #f00;
+            display: flex;
+            padding: 10px;
+            gap: 8px;
+            box-shadow: 0 5px 30px rgba(255, 0, 0, 0.5);
+        }
+
+        .tab {
+            background: #1a1a1a;
+            border: 4px solid #555;
+            color: #888;
+            padding: 20px 35px;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 8px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .tab:hover {
+            background: #333;
+            color: #0f0;
+            border-color: #0f0;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #f00, #c00);
+            color: #fff;
+            border-color: #f00;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+            transform: scale(1.05);
+        }
+
+        /* TAB CONTENT */
+        .page {
+            display: none;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-rows: auto 1fr auto auto;
+            height: 100%;
+            gap: 15px;
+            padding: 15px;
+        }
+
+        /* CONVERSATION */
+        .conversation {
+            background: #0a0a0a;
+            border: 4px solid #0f0;
+            border-radius: 10px;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .conversation h2 {
+            color: #0f0;
+            text-align: center;
+            border-bottom: 3px solid #0f0;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .msg {
+            padding: 15px;
+            margin: 12px 0;
+            border-left: 5px solid;
+            border-radius: 5px;
+            line-height: 1.6;
+        }
+
+        .msg.system {
+            background: rgba(255, 200, 0, 0.15);
+            border-left-color: #fc0;
+            color: #fc0;
+        }
+
+        .msg.user {
+            background: rgba(0, 150, 255, 0.15);
+            border-left-color: #09f;
+            color: #9cf;
+        }
+
+        .msg.omega {
+            background: rgba(0, 255, 0, 0.15);
+            border-left-color: #0f0;
+            color: #0f0;
+        }
+
+        /* STATUS PANELS */
+        .status-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            height: 160px;
+        }
+
+        .status-box {
+            background: #0a0a0a;
+            border: 3px solid #09f;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .status-box h3 {
+            color: #09f;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-align: center;
+            border-bottom: 2px solid #09f;
+            padding-bottom: 8px;
+        }
+
+        .status-line {
+            color: #09f;
+            font-size: 12px;
+            margin: 5px 0;
+        }
+
+        /* CONTROLS */
+        .controls {
+            background: linear-gradient(135deg, #1a0000, #0a0000);
+            border: 4px solid #f00;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .btn {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #444, #222);
+            border: 3px solid #666;
+            color: #999;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            border-color: #f00;
+            color: #f00;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+            transform: scale(1.1);
+        }
+
+        .btn.active {
+            border-color: #f00;
+            color: #f00;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.8);
+        }
+
+        .input {
+            flex: 1;
+            background: #000;
+            border: 3px solid #666;
+            border-radius: 30px;
+            padding: 16px 22px;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 16px;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: #f00;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        }
+
+        .send {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f00, #a00);
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+        }
+
+        .send:hover {
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.9);
+            transform: scale(1.15);
+        }
+
+        /* DROPDOWN */
+        .dropdown {
+            position: relative;
+        }
+
+        .menu {
+            display: none;
+            position: absolute;
+            bottom: 65px;
+            left: 0;
+            background: #1a1a1a;
+            border: 3px solid #f00;
+            border-radius: 10px;
+            min-width: 240px;
+            z-index: 1000;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.7);
+        }
+
+        .menu.show { display: block; }
+
+        .menu-item {
+            padding: 16px 20px;
+            color: #0f0;
+            cursor: pointer;
+            border-bottom: 1px solid #333;
+            transition: all 0.2s;
+        }
+
+        .menu-item:hover {
+            background: rgba(255, 0, 0, 0.2);
+            color: #fff;
+        }
+
+        .menu-item:last-child { border-bottom: none; }
+
+        /* SYSTEMS PAGE */
+        .systems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .system-card {
+            background: #0a0a0a;
+            border: 3px solid #666;
+            border-radius: 10px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .system-card:hover {
+            border-color: #f00;
+            box-shadow: 0 0 25px rgba(255, 0, 0, 0.5);
+            transform: translateY(-5px);
+        }
+
+        .system-card h3 {
+            color: #f00;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .system-card p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* SHARDS PAGE */
+        .shards-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            gap: 25px;
+            overflow-y: auto;
+        }
+
+        .phone-grid {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .phone-card {
+            padding: 20px 35px;
+            background: #0a0a0a;
+            border: 3px solid #666;
+            border-radius: 12px;
+            color: #0f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .phone-card:hover,
+        .phone-card.selected {
+            border-color: #f00;
+            background: rgba(255, 0, 0, 0.15);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
+        }
+
+        .qr-display {
+            background: #fff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+        }
+
+        .hide { display: none; }
+
+        /* VERSION BADGE */
+        .version {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: #f00;
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            z-index: 9999;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.8);
+        }
+    </style>
+</head>
+<body>
+    <!-- VERSION BADGE -->
+    <div class="version">NEW v3.0</div>
+
+    <!-- HUGE TABS -->
+    <div class="tab-bar">
+        <div class="tab active" onclick="switchTab(0)">🏠 OMEGA</div>
+        <div class="tab" onclick="switchTab(1)">⚙️ SYSTEMS</div>
+        <div class="tab" onclick="switchTab(2)">📱 SHARDS</div>
+    </div>
+
+    <!-- PAGE 0: MAIN -->
+    <div class="page active">
+        <div class="main-layout">
+            <!-- CONVERSATION -->
+            <div class="conversation" id="chat">
+                <h2>OMEGA CONVERSATION</h2>
+                <div class="msg system"><strong>SYSTEM:</strong> NEW INTERFACE LOADED v3.0</div>
+                <div class="msg system"><strong>SYSTEM:</strong> TABS are now VISIBLE at the top!</div>
+                <div class="msg system"><strong>SYSTEM:</strong> Type a message or click the mic button</div>
+            </div>
+
+            <!-- STATUS PANELS -->
+            <div class="status-grid">
+                <div class="status-box">
+                    <h3>MEMORY ACTIVITY</h3>
+                    <div id="memory">
+                        <div class="status-line">Loaded 187 memory nodes</div>
+                        <div class="status-line">Cache size: 0.00 MB</div>
+                        <div class="status-line">Connections: 34</div>
+                    </div>
+                </div>
+                <div class="status-box">
+                    <h3>SYSTEM STATUS</h3>
+                    <div id="status">
+                        <div class="status-line">System starting...</div>
+                        <div class="status-line">OMEGA brain online</div>
+                        <div class="status-line">All systems ready</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="controls">
+                <div class="btn" id="mic" onclick="toggleMic()">🎤</div>
+                <div class="btn" onclick="document.getElementById('fileInput').click()">📎</div>
+                <input type="file" id="fileInput" class="hide" multiple onchange="handleFiles(this.files)">
+
+                <input type="text" class="input" id="input" placeholder="Type to OMEGA..."
+                       onkeypress="if(event.key==='Enter') send()">
+
+                <div class="dropdown">
+                    <div class="btn" onclick="toggleMenu()">☰</div>
+                    <div class="menu" id="menu">
+                        <div class="menu-item" onclick="selectSys('omega-core')">🧠 OMEGA Core</div>
+                        <div class="menu-item" onclick="selectSys('gatekeeper')">🛡️ Gatekeeper</div>
+                        <div class="menu-item" onclick="selectSys('agent-council')">👥 Agent Council</div>
+                        <div class="menu-item" onclick="selectSys('knowledge-web')">🕸️ Knowledge Web</div>
+                        <div class="menu-item" onclick="selectSys('voice-system')">🎤 Voice System</div>
+                        <div class="menu-item" onclick="selectSys('swarm')">🐝 Swarm</div>
+                    </div>
+                </div>
+
+                <div class="send" onclick="send()">▶</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 1: SYSTEMS -->
+    <div class="page">
+        <div class="systems-grid">
+            <div class="system-card" onclick="openSys('omega-core')">
+                <h3>🧠 OMEGA Core</h3>
+                <p>Primary AI system and conversation engine</p>
+            </div>
+            <div class="system-card" onclick="openSys('gatekeeper')">
+                <h3>🛡️ Gatekeeper</h3>
+                <p>Security and access control system</p>
+            </div>
+            <div class="system-card" onclick="openSys('agent-council')">
+                <h3>👥 Agent Council</h3>
+                <p>Multi-agent collaboration framework</p>
+            </div>
+            <div class="system-card" onclick="openSys('knowledge-web')">
+                <h3>🕸️ Knowledge Web</h3>
+                <p>Distributed knowledge graph system</p>
+            </div>
+            <div class="system-card" onclick="openSys('voice-system')">
+                <h3>🎤 Voice System</h3>
+                <p>Voice synthesis and recognition</p>
+            </div>
+            <div class="system-card" onclick="openSys('swarm')">
+                <h3>🐝 Swarm Network</h3>
+                <p>Distributed compute and memory</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAGE 2: SHARDS -->
+    <div class="page">
+        <div class="shards-page">
+            <h2 style="color: #f00; font-size: 32px;">LOAD SHARDS TO PHONES</h2>
+            <p style="color: #888; font-size: 16px;">Select phone to generate QR code</p>
+
+            <div class="phone-grid">
+                <div class="phone-card selected" onclick="selectPhone(0)">
+                    👑 Phone 0<br><small>MASTER</small>
+                </div>
+                <div class="phone-card" onclick="selectPhone(1)">
+                    📱 Phone 1<br><small>BLACK</small>
+                </div>
+                <div class="phone-card" onclick="selectPhone(2)">
+                    📱 Phone 2<br><small>BLUE</small>
+                </div>
+                <div class="phone-card" onclick="selectPhone(3)">
+                    📱 Phone 3<br><small>RED</small>
+                </div>
+                <div class="phone-card" onclick="selectPhone(4)">
+                    📱 Phone 4<br><small>WHITE</small>
+                </div>
+            </div>
+
+            <div class="qr-display">
+                <canvas id="qr" width="300" height="300"></canvas>
+            </div>
+            <div style="color: #0f0; font-size: 18px;">
+                <strong>Selected:</strong> <span id="phoneLabel">Phone 0 (MASTER)</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        console.log('%c NEW INTERFACE v3.0 LOADED! ', 'background: #f00; color: #fff; font-size: 24px; padding: 15px;');
+        console.log('TABS should be visible at the top!');
+
+        let rec = null;
+        let listening = false;
+        let currentSys = 'omega-core';
+        let currentPhone = 0;
+
+        // Init speech after load
+        setTimeout(() => {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SR) {
+                rec = new SR();
+                rec.continuous = false;
+                rec.interimResults = false;
+                rec.lang = 'en-US';
+                rec.onresult = (e) => {
+                    const txt = e.results[0][0].transcript;
+                    document.getElementById('input').value = txt;
+                    send(); // AUTO-SEND!
+                };
+                rec.onend = () => {
+                    listening = false;
+                    document.getElementById('mic').classList.remove('active');
+                };
+                rec.onerror = () => {
+                    listening = false;
+                    document.getElementById('mic').classList.remove('active');
+                };
+            }
+        }, 500);
+
+        function switchTab(n) {
+            console.log('Switching to tab:', n);
+            document.querySelectorAll('.tab').forEach((t, i) => {
+                t.classList.toggle('active', i === n);
+            });
+            document.querySelectorAll('.page').forEach((p, i) => {
+                p.classList.toggle('active', i === n);
+            });
+        }
+
+        function toggleMic() {
+            if (!rec) {
+                addMsg('system', 'Voice not ready');
+                return;
+            }
+            if (listening) {
+                rec.stop();
+            } else {
+                rec.start();
+                listening = true;
+                document.getElementById('mic').classList.add('active');
+                addMsg('system', 'Listening...');
+            }
+        }
+
+        async function send() {
+            const inp = document.getElementById('input');
+            const txt = inp.value.trim();
+            if (!txt) return;
+            addMsg('user', txt);
+            inp.value = '';
+
+            // Show processing message
+            addMsg('system', 'Processing...');
+
+            try {
+                // Call real OMEGA backend API
+                const response = await fetch('http://10.0.0.26:5002/api/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: txt,
+                        system: currentSys,
+                        phone_id: 0
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`API error: ${response.status}`);
+                }
+
+                const data = await response.json();
+                addMsg('omega', data.response || data.message || 'Response received');
+
+            } catch (error) {
+                console.error('API call failed:', error);
+                addMsg('system', `Error: ${error.message}. Using fallback mode.`);
+
+                // Fallback to basic responses if API unavailable
+                const low = txt.toLowerCase();
+                let resp = 'OMEGA backend unavailable. Check server status.';
+                if (low.includes('hello') || low.includes('hi')) {
+                    resp = 'Hello! OMEGA v3.0 UI is running. Backend connection needed for full AI.';
+                } else if (low.includes('status')) {
+                    resp = `UI: Online | Backend: Disconnected | System: ${currentSys}`;
+                }
+                addMsg('omega', resp);
+            }
+        }
+
+        function addMsg(type, text) {
+            const chat = document.getElementById('chat');
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            const lbl = type === 'user' ? 'USER' : type === 'omega' ? 'OMEGA' : 'SYSTEM';
+            div.innerHTML = `<strong>${lbl}:</strong> ${text}`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function toggleMenu() {
+            document.getElementById('menu').classList.toggle('show');
+        }
+
+        function selectSys(sys) {
+            currentSys = sys;
+            toggleMenu();
+            addMsg('system', `Switched to: ${sys.toUpperCase()}`);
+        }
+
+        function handleFiles(files) {
+            const names = Array.from(files).map(f => f.name).join(', ');
+            addMsg('system', `Files uploaded: ${names}`);
+        }
+
+        function selectPhone(n) {
+            currentPhone = n;
+            document.querySelectorAll('.phone-card').forEach((c, i) => {
+                c.classList.toggle('selected', i === n);
+            });
+            const names = ['Phone 0 (MASTER)', 'Phone 1 (BLACK)', 'Phone 2 (BLUE)', 'Phone 3 (RED)', 'Phone 4 (WHITE)'];
+            document.getElementById('phoneLabel').textContent = names[n];
+            drawQR(n);
+        }
+
+        async function drawQR(n) {
+            const canvas = document.getElementById('qr');
+            const ctx = canvas.getContext('2d');
+
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 300, 300);
+
+            try {
+                // Get real QR code from server API
+                const response = await fetch(`http://10.0.0.26:5002/api/qr/generate?phone_id=${n}`);
+
+                if (!response.ok) {
+                    throw new Error('QR API unavailable');
+                }
+
+                const blob = await response.blob();
+                const img = new Image();
+                img.onload = () => {
+                    ctx.drawImage(img, 0, 0, 300, 300);
+                };
+                img.src = URL.createObjectURL(blob);
+
+            } catch (error) {
+                console.error('QR generation failed:', error);
+
+                // Fallback: display text QR placeholder
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 20px Courier';
+                ctx.textAlign = 'center';
+                ctx.fillText(`PHONE SHARD ${n}`, 150, 120);
+                ctx.font = '16px Courier';
+                ctx.fillText('QR API unavailable', 150, 150);
+                ctx.fillText('Manual URL:', 150, 180);
+                ctx.font = '14px Courier';
+                ctx.fillText(`http://10.0.0.26:5002/shard/${n}`, 150, 210);
+            }
+        }
+
+        function openSys(sys) {
+            switchTab(0);
+            selectSys(sys);
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.getElementById('menu').classList.remove('show');
+            }
+        });
+
+        setTimeout(() => drawQR(0), 200);
+    </script>
+</body>
+</html>
