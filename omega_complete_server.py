@@ -23,8 +23,9 @@ class OmegaCompleteHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/queen' or self.path == '/':
-            # Try to serve queen.html - prioritize max_nodes version
+            # Try to serve queen.html - prioritize improved version
             queen_paths = [
+                Path('extracted_files_4/queen_improved.html'),
                 Path('extracted_files_4/queen_max_nodes.html'),
                 Path('../practical-nobel/extracted_files_4/queen_max_nodes.html'),
                 Path('extracted_files_4/queen.html'),

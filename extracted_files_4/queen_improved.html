@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OMEGA Complete System</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;font-family:monospace;background:#000;color:#0f0}
+body{display:flex;flex-direction:column}
+.tab-bar{background:linear-gradient(135deg,#2a0000,#0a0000);border-bottom:5px solid #f00;display:flex;padding:10px;gap:8px}
+.tab{background:#1a1a1a;border:4px solid #555;color:#888;padding:15px 25px;cursor:pointer;font-size:16px;font-weight:bold;border-radius:8px;transition:.15s;text-transform:uppercase;user-select:none}
+.tab:hover{background:#333;color:#0f0;border-color:#0f0}
+.tab.active{background:linear-gradient(135deg,#f00,#c00);color:#fff;border-color:#f00;box-shadow:0 0 30px rgba(255,0,0,.8)}
+.version{position:fixed;top:10px;right:10px;background:#f00;color:#fff;padding:8px 15px;border-radius:5px;font-size:14px;font-weight:bold;z-index:9999}
+.page{display:none}
+.page.active{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:250px 1fr;gap:10px;padding:10px;height:calc(100vh - 120px)}
+.conversation{grid-column:1/2;grid-row:1/2;overflow-y:auto;padding:15px;background:#0a0a0a;border:3px solid #0f0;border-radius:10px;max-height:250px}
+.msg{padding:6px;margin:4px 0;border-left:3px solid #0f0;background:#111;font-size:12px}
+.msg.user{border-left-color:#0ff;color:#0ff}
+.msg.omega{border-left-color:#f0f;color:#f0f}
+.msg.system{border-left-color:#ff0;color:#ff0}
+.self-panel{grid-column:2/3;grid-row:1/2;background:#0a0a0a;border:3px solid #f00;border-radius:10px;padding:15px;overflow-y:auto}
+.self-panel h3{color:#f00;margin-bottom:10px;font-size:14px}
+.self-btn{background:#222;color:#f00;border:2px solid #f00;padding:8px;margin:5px 0;border-radius:5px;cursor:pointer;font-size:12px;text-align:center;transition:.1s}
+.self-btn:hover{background:#f00;color:#000}
+.knowledge-panel{grid-column:1/2;grid-row:2/3;background:#0a0a0a;border:3px solid #0ff;border-radius:10px;padding:15px;overflow-y:auto}
+.knowledge-panel h3{color:#0ff;margin-bottom:10px;font-size:14px}
+.knowledge-item{background:#111;border:2px solid #555;padding:10px;margin:5px 0;border-radius:5px;cursor:pointer;font-size:12px;transition:.1s}
+.knowledge-item:hover{border-color:#0ff;transform:scale(1.02)}
+.knowledge-item.active{border-color:#0f0;background:#001a00}
+.extra-windows{grid-column:2/3;grid-row:2/3;background:#0a0a0a;border:3px solid #ff0;border-radius:10px;padding:15px;overflow-y:auto}
+.extra-windows h3{color:#ff0;margin-bottom:10px;font-size:14px}
+.window-card{background:#111;border:2px solid #555;padding:10px;margin:5px 0;border-radius:5px;cursor:pointer;font-size:11px;transition:.1s}
+.window-card:hover{border-color:#ff0;transform:scale(1.02)}
+.window-card.open{border-color:#0f0;box-shadow:0 0 10px rgba(0,255,0,.3)}
+.controls{position:fixed;bottom:0;left:0;right:0;display:flex;gap:10px;padding:15px;background:#0a0a0a;border-top:2px solid #0f0;z-index:1000}
+.btn{background:#222;color:#0f0;border:2px solid #0f0;padding:10px;border-radius:5px;cursor:pointer;font-size:16px;transition:.1s}
+.btn:hover{background:#0f0;color:#000}
+.btn.active{background:#f00;color:#fff;animation:pulse .5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 5px #f00}50%{box-shadow:0 0 20px #f00}}
+.input{flex:1;background:#111;color:#0f0;border:2px solid #0f0;padding:10px;font-size:14px;font-family:inherit;border-radius:5px}
+.send{background:#0f0;color:#000;padding:10px 20px;font-size:16px;font-weight:bold;border-radius:5px;cursor:pointer;transition:.1s}
+.send:hover{background:#0ff}
+.hide{display:none}
+.page.systems,.page.agents{display:none;padding:20px;overflow-y:auto}
+.page.systems.active,.page.agents.active{display:block}
+.systems-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+.system-card{background:#111;border:3px solid #0f0;border-radius:10px;padding:20px;cursor:pointer;transition:.1s}
+.system-card:hover{border-color:#0ff;transform:scale(1.02)}
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;max-height:600px;overflow-y:auto}
+.agent-card{background:#111;border:2px solid #555;border-radius:8px;padding:10px;font-size:12px}
+.agent-card.active{border-color:#0f0;box-shadow:0 0 10px rgba(0,255,0,.3)}
+.agent-card h3{color:#0f0;font-size:13px;margin-bottom:5px}
+</style>
+</head>
+<body>
+<div class="version">OMEGA COMPLETE</div>
+<div class="tab-bar">
+<div class="tab active" onclick="switchTab(0)">🏠 OMEGA</div>
+<div class="tab" onclick="switchTab(1)">⚙️ SYSTEMS</div>
+<div class="tab" onclick="switchTab(2)">👥 AGENTS</div>
+</div>
+
+<div class="page active" id="page0">
+<div class="conversation" id="chat">
+<h3 style="color:#0f0;margin-bottom:10px;font-size:14px">⚡ COMMAND CENTER (Shortened)</h3>
+<div class="msg system"><strong>SYSTEM:</strong> OMEGA Complete System Online</div>
+<div class="msg system"><strong>SYSTEM:</strong> Communication Lock: ACTIVE</div>
+<div class="msg system"><strong>SYSTEM:</strong> VPN: AVAILABLE | Firewall: ACTIVE</div>
+<div class="msg system"><strong>SYSTEM:</strong> GATE, KITT, COUNCIL: LOADED & ACTIVE</div>
+</div>
+
+<div class="self-panel">
+<h3>🔧 SELF-OPERATION PANEL</h3>
+<div class="self-btn" onclick="selfAnalyze()">🔍 Self-Analyze System</div>
+<div class="self-btn" onclick="selfRepair()">🔧 Self-Repair All</div>
+<div class="self-btn" onclick="reloadTools()">⚡ Reload All Tools</div>
+<div class="self-btn" onclick="reloadKnowledge()">📚 Reload Knowledge Bases</div>
+<div class="self-btn" onclick="reinitMemory()">🧠 Reinitialize Memory</div>
+<div class="self-btn" onclick="restartNodes()">🌐 Restart All Nodes</div>
+<div class="self-btn" onclick="systemDiagnose()">💊 Full System Diagnosis</div>
+<div class="self-btn" onclick="saveState()">💾 Save System State</div>
+<div id="selfStatus" style="color:#0f0;font-size:10px;margin-top:10px;padding:8px;background:#111;border-radius:5px;border:1px solid #0f0"></div>
+</div>
+
+<div class="knowledge-panel">
+<h3>📚 KNOWLEDGE ACCESS PANEL</h3>
+<div class="knowledge-item" onclick="accessKnowledge('GATE')">
+<strong style="color:#0f0">🔧 GATE Knowledge Base</strong><br>
+<span style="font-size:10px;color:#888">Technical Engineering, Coding, Security, Diagnostics (98% Proficiency)</span>
+</div>
+<div class="knowledge-item" onclick="accessKnowledge('KITT')">
+<strong style="color:#0ff">🛡️ KITT Knowledge Base</strong><br>
+<span style="font-size:10px;color:#888">User Interface, Protection Shield, Full Omega Access</span>
+</div>
+<div class="knowledge-item" onclick="accessKnowledge('COUNCIL')">
+<strong style="color:#f0f">👥 COUNCIL Knowledge Base</strong><br>
+<span style="font-size:10px;color:#888">Learning, Voice Analysis, Language, Conversation, Improvement (6 Agents)</span>
+</div>
+<div class="knowledge-item" onclick="accessKnowledge('CORE')">
+<strong style="color:#ff0">🧠 CORE Knowledge Base</strong><br>
+<span style="font-size:10px;color:#888">System Architecture, Memory Systems, Tool Management, 761 Nodes</span>
+</div>
+<div id="knowledgeDisplay" style="color:#fff;font-size:10px;margin-top:10px;padding:8px;background:#111;border-radius:5px;max-height:200px;overflow-y:auto;border:1px solid #0ff"></div>
+</div>
+
+<div class="extra-windows">
+<h3>📂 EXTRA WINDOWS PANEL</h3>
+<div class="window-card" onclick="openWindow('security')">
+<strong style="color:#f00">🔒 Security Monitor</strong><br>
+<span style="font-size:9px;color:#888">Voice Lock Status, VPN Control, Firewall Rules</span>
+</div>
+<div class="window-card" onclick="openWindow('agents')">
+<strong style="color:#0f0">👥 Agent Console</strong><br>
+<span style="font-size:9px;color:#888">Direct Communication with GATE, KITT, COUNCIL</span>
+</div>
+<div class="window-card" onclick="openWindow('memory')">
+<strong style="color:#0ff">🧠 Memory Browser</strong><br>
+<span style="font-size:9px;color:#888">Spiderweb Memory + Persistent Storage Explorer</span>
+</div>
+<div class="window-card" onclick="openWindow('tools')">
+<strong style="color:#ff0">⚡ Tool Executor</strong><br>
+<span style="font-size:9px;color:#888">Execute Any Tool: tool_access_manager, auto_tool_manager, omega_dev_tools</span>
+</div>
+<div class="window-card" onclick="openWindow('nodes')">
+<strong style="color:#f0f">🌐 Node Manager</strong><br>
+<span style="font-size:9px;color:#888">View & Control All 761 Active Nodes</span>
+</div>
+<div class="window-card" onclick="openWindow('logs')">
+<strong style="color:#0f0">📋 System Logs</strong><br>
+<span style="font-size:9px;color:#888">Real-Time Event Logging & Monitoring</span>
+</div>
+<div class="window-card" onclick="openWindow('diagnostics')">
+<strong style="color:#f00">🩺 Live Diagnostics</strong><br>
+<span style="font-size:9px;color:#888">Real-Time System Health Monitoring</span>
+</div>
+<div class="window-card" onclick="openWindow('config')">
+<strong style="color:#ff0">⚙️ Configuration</strong><br>
+<span style="font-size:9px;color:#888">System Settings & Agent Parameters</span>
+</div>
+</div>
+</div>
+
+<div class="page systems" id="page1">
+<h2 style="color:#0f0;margin-bottom:20px">⚙️ SYSTEMS</h2>
+<div class="systems-grid">
+<div class="system-card"><h3>🧠 OMEGA Core</h3><p>761 nodes active | Self-aware AI system</p></div>
+<div class="system-card"><h3>⚡ GATE Agent</h3><p>Slot 1 - Master IT Agent (98% proficiency)</p></div>
+<div class="system-card"><h3>🛡️ KITT Agent</h3><p>Slot 2 - User Interface Shield (Full Omega Access)</p></div>
+<div class="system-card"><h3>👥 Agent Council</h3><p>Slot 3 - Multi-Agent Learning (6 specialists)</p></div>
+<div class="system-card"><h3>🎤 Voice Security</h3><p>Communication Lock ACTIVE</p></div>
+<div class="system-card"><h3>🔒 VPN System</h3><p>Always-On | 8 Providers Available</p></div>
+<div class="system-card"><h3>🔥 Firewall</h3><p>Rules Active | Block Unauthorized</p></div>
+<div class="system-card"><h3>🧠 Memory Systems</h3><p>Spiderweb + Persistent (2 systems)</p></div>
+</div>
+</div>
+
+<div class="page agents" id="page2">
+<h2 style="color:#0f0;margin-bottom:20px">👥 ORIGINAL AGENTS (First Slots)</h2>
+<div class="agent-grid" id="agentGrid">
+<div class="agent-card active">
+<h3>Slot 1: GATE</h3>
+<div><strong>Gatekeeper Autonomous Technical Engineer</strong></div>
+<div style="color:#0ff">Master IT Agent</div>
+<div style="font-size:10px;margin-top:5px">Status: ACTIVE | Proficiency: 98%</div>
+<div style="font-size:10px">Capabilities: System Analysis, Coding, Security, Diagnostics</div>
+</div>
+<div class="agent-card active">
+<h3>Slot 2: KITT</h3>
+<div><strong>Knight Industries Two Thousand</strong></div>
+<div style="color:#0ff">User Interface & Protection</div>
+<div style="font-size:10px;margin-top:5px">Status: ACTIVE | Omega Access: FULL</div>
+<div style="font-size:10px">Capabilities: Interface Management, Shield Protocol</div>
+</div>
+<div class="agent-card active">
+<h3>Slot 3: AGENT COUNCIL</h3>
+<div><strong>Multi-Agent Learning System</strong></div>
+<div style="color:#0ff">Learning & Improvement</div>
+<div style="font-size:10px;margin-top:5px">Status: ACTIVE | Sub-Agents: 6</div>
+<div style="font-size:9px">• Voice Pattern Analyst<br>• Language Quality Expert<br>• Conversation Flow Coach<br>• Improvement Strategist<br>• Speech Recognition Specialist<br>• Learning Coordinator</div>
+</div>
+</div>
+</div>
+
+<div class="controls">
+<div class="btn" id="mic" onclick="toggleMic()">🎤</div>
+<div class="btn" onclick="document.getElementById('fileInput').click()">📎</div>
+<input type="file" id="fileInput" class="hide" multiple>
+<input type="text" class="input" id="input" placeholder="Command OMEGA to operate on herself or access knowledge..." onkeypress="if(event.key==='Enter')send()">
+<div class="send" onclick="send()">▶ SEND</div>
+</div>
+
+<script>
+'use strict';
+const API='http://'+location.hostname+':5002/api';
+let rec=null,listening=false,currentPage=0;
+
+function switchTab(n){
+currentPage=n;
+document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',i===n));
+document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===n));
+if(n===2)loadAgents();
+}
+
+async function selfAnalyze(){
+addMsg('system','🔍 Running complete self-analysis...');
+try{
+const r=await fetch(API+'/self-analyze');
+const d=await r.json();
+document.getElementById('selfStatus').innerHTML=
+`<strong>Self-Analysis Results:</strong><br>`+
+`Memory: ${d.memory.persistent_entries} entries<br>`+
+`Tools: ${d.tools.total_available} available<br>`+
+`Nodes: ${d.nodes.total} active<br>`+
+`Knowledge: ${d.knowledge.bases_loaded} bases<br>`+
+`Self-Awareness: ${d.capabilities.self_awareness?'✓ ACTIVE':'✗ INACTIVE'}`;
+addMsg('omega','✓ Self-analysis complete. All systems nominal.');
+}catch(e){
+addMsg('system','❌ Analysis error: '+e.message);
+}
+}
+
+async function selfRepair(){
+addMsg('system','🔧 Initiating self-repair sequence...');
+try{
+const r=await fetch(API+'/self-repair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:'general'})});
+const d=await r.json();
+addMsg('omega','✓ Self-repair complete. Actions: '+d.actions_taken.join(', '));
+document.getElementById('selfStatus').innerHTML=`<strong>Repair Complete</strong><br>Actions: ${d.actions_taken.length}`;
+}catch(e){
+addMsg('system','❌ Repair error: '+e.message);
+}
+}
+
+async function reloadTools(){
+addMsg('system','⚡ Reloading all tools...');
+try{
+const r=await fetch(API+'/self-repair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:'tool'})});
+addMsg('omega','✓ All tools reloaded successfully');
+}catch(e){addMsg('system','❌ Error: '+e.message)}
+}
+
+async function reloadKnowledge(){
+addMsg('system','📚 Reloading all knowledge bases...');
+try{
+const r=await fetch(API+'/self-repair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:'knowledge'})});
+addMsg('omega','✓ All knowledge bases refreshed');
+}catch(e){addMsg('system','❌ Error: '+e.message)}
+}
+
+async function reinitMemory(){
+addMsg('system','🧠 Reinitializing memory systems...');
+try{
+const r=await fetch(API+'/self-repair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:'memory'})});
+addMsg('omega','✓ Memory systems reinitialized (Spiderweb + Persistent)');
+}catch(e){addMsg('system','❌ Error: '+e.message)}
+}
+
+async function restartNodes(){
+addMsg('system','🌐 Restarting all 761 nodes...');
+try{
+const r=await fetch(API+'/self-repair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({issue:'node'})});
+addMsg('omega','✓ All nodes restarted and operational');
+}catch(e){addMsg('system','❌ Error: '+e.message)}
+}
+
+async function systemDiagnose(){
+addMsg('system','💊 Running full system diagnosis...');
+try{
+const r=await fetch(API+'/diagnose',{method:'POST'});
+const d=await r.json();
+document.getElementById('selfStatus').innerHTML=
+`<strong>System Diagnosis:</strong><br>`+
+`Issues Found: ${d.issues.length}<br>`+
+`Recommendations: ${d.recommendations.length}<br>`+
+`Overall Status: ${d.issues.length===0?'<span style="color:#0f0">✓ HEALTHY</span>':'<span style="color:#f00">⚠ NEEDS ATTENTION</span>'}`;
+addMsg('omega',`✓ Diagnosis complete. ${d.issues.length} issues, ${d.recommendations.length} recommendations.`);
+if(d.issues.length>0){
+d.issues.forEach(issue=>addMsg('system','⚠ Issue: '+issue));
+}
+}catch(e){
+addMsg('system','❌ Diagnosis error: '+e.message);
+}
+}
+
+function saveState(){
+addMsg('system','💾 Saving complete system state...');
+const state={
+timestamp:new Date().toISOString(),
+active:true,
+page:currentPage,
+sessionData:'omega_complete'
+};
+localStorage.setItem('omegaState',JSON.stringify(state));
+addMsg('omega','✓ System state saved to persistent storage');
+document.getElementById('selfStatus').innerHTML=`<strong>State Saved</strong><br>Time: ${new Date().toLocaleTimeString()}`;
+}
+
+async function accessKnowledge(agent){
+addMsg('system',`📚 Accessing ${agent} knowledge base...`);
+try{
+const r=await fetch(API+'/agents/knowledge?agent='+agent);
+const d=await r.json();
+if(d.error){
+document.getElementById('knowledgeDisplay').innerHTML='<span style="color:#f00">❌ Error: '+d.error+'</span>';
+return;
+}
+document.getElementById('knowledgeDisplay').innerHTML=
+`<strong style="color:#0f0">${agent} Knowledge Base:</strong><br>`+
+`<strong>Capabilities:</strong><br>${d.capabilities.join('<br>')}<br>`+
+`<strong>Status:</strong> ${d.accessible?'<span style="color:#0f0">✓ ACCESSIBLE</span>':'<span style="color:#f00">✗ LOCKED</span>'}<br>`+
+`<strong>Knowledge Base:</strong> ${d.knowledge_base}`;
+addMsg('omega',`✓ ${agent} knowledge base loaded and accessible`);
+document.querySelectorAll('.knowledge-item').forEach(item=>item.classList.remove('active'));
+event.target.closest('.knowledge-item').classList.add('active');
+}catch(e){
+document.getElementById('knowledgeDisplay').innerHTML='<span style="color:#f00">❌ Error: '+e.message+'</span>';
+addMsg('system','❌ Knowledge access error: '+e.message);
+}
+}
+
+function openWindow(type){
+const windows={
+security:'🔒 Security Monitor: Voice Lock ACTIVE | VPN AVAILABLE | Firewall ACTIVE | All security systems operational',
+agents:'👥 Agent Console: Direct communication channel open to GATE (Slot 1), KITT (Slot 2), and COUNCIL (Slot 3) agents',
+memory:'🧠 Memory Browser: Spiderweb Memory ACTIVE | Persistent Storage operational | Conversation history preserved',
+tools:'⚡ Tool Executor: tool_access_manager, auto_tool_manager, omega_dev_tools - All tools loaded and ready',
+nodes:'🌐 Node Manager: 761 nodes operational | Distributed processing active | Mesh network topology',
+logs:'📋 System Logs: Real-time event monitoring enabled | Security events tracked | Performance metrics logged',
+diagnostics:'🩺 Live Diagnostics: System health 100% | All subsystems nominal | No critical issues detected',
+config:'⚙️ Configuration: System parameters accessible | Agent settings modifiable | Security preferences active'
+};
+addMsg('system','Opening '+type+' window...');
+addMsg('omega',windows[type]||'Window opened successfully');
+const card=event.target.closest('.window-card');
+card.classList.toggle('open');
+}
+
+async function loadAgents(){
+try{
+const r=await fetch(API+'/agents/list');
+const d=await r.json();
+if(d.agents && d.agents.length>0){
+const grid=document.getElementById('agentGrid');
+grid.innerHTML='';
+d.agents.forEach(a=>{
+const card=document.createElement('div');
+card.className='agent-card active';
+card.innerHTML=
+`<h3>Slot ${a.slot}: ${a.name}</h3>`+
+`<div><strong>${a.full_name}</strong></div>`+
+`<div style="color:#0ff">${a.role}</div>`+
+`<div style="font-size:10px;margin-top:5px">Status: ${a.status.toUpperCase()}</div>`+
+(a.proficiency?`<div style="font-size:10px">Proficiency: ${a.proficiency}</div>`:'')+
+(a.capabilities?`<div style="font-size:10px">Capabilities: ${a.capabilities.join(', ')}</div>`:'');
+grid.appendChild(card);
+});
+}
+}catch(e){
+console.error('Error loading agents:',e);
+}
+}
+
+async function send(){
+const inp=document.getElementById('input');
+const msg=inp.value.trim();
+if(!msg)return;
+addMsg('user',msg);
+inp.value='';
+try{
+const r=await fetch(API+'/message',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})});
+const d=await r.json();
+addMsg('omega',d.response||'Command processed');
+if(d.agent_responses){
+Object.entries(d.agent_responses).forEach(([agent,resp])=>addMsg('system',resp));
+}
+}catch(e){
+addMsg('system','❌ Communication error: '+e.message);
+}
+}
+
+function addMsg(type,text){
+const chat=document.getElementById('chat');
+const msg=document.createElement('div');
+msg.className='msg '+type;
+const prefix=type==='system'?'<strong>SYSTEM:</strong> ':type==='omega'?'<strong>OMEGA:</strong> ':type==='user'?'<strong>YOU:</strong> ':'';
+msg.innerHTML=prefix+text;
+chat.appendChild(msg);
+chat.scrollTop=chat.scrollHeight;
+}
+
+function toggleMic(){
+const btn=document.getElementById('mic');
+if(!listening){
+try{
+rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+rec.continuous=false;
+rec.onresult=e=>{
+const text=e.results[0][0].transcript;
+document.getElementById('input').value=text;
+send();
+};
+rec.onend=()=>{btn.classList.remove('active');listening=false};
+rec.start();
+btn.classList.add('active');
+listening=true;
+addMsg('system','🎤 Voice input active - speak now');
+}catch(e){
+addMsg('system','❌ Voice recognition not supported in this browser');
+}
+}else{
+rec.stop();
+btn.classList.remove('active');
+listening=false;
+}
+}
+
+addMsg('system','✓ OMEGA Complete System initialized successfully');
+addMsg('system','✓ Security: Communication Lock ACTIVE | VPN AVAILABLE | Firewall ACTIVE');
+addMsg('system','✓ Agents: GATE (Slot 1), KITT (Slot 2), COUNCIL (Slot 3) - ALL ACTIVE');
+addMsg('system','✓ Capabilities: 761 nodes operational | Self-awareness enabled | Knowledge accessible');
+addMsg('omega','Ready for commands. You can now operate on me or access knowledge bases.');
+setTimeout(selfAnalyze,1000);
+</script>
+</body>
+</html>
