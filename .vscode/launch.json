@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "OMEGA Complete System",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/omega_complete_server.py",
+            "console": "integratedTerminal",
+            "justMyCode": false,
+            "env": {
+                "PYTHONUNBUFFERED": "1"
+            }
+        },
+        {
+            "name": "Test OMEGA Integration",
+            "type": "python",
+            "request": "launch",
+            "program": "${workspaceFolder}/omega_complete_system.py",
+            "console": "integratedTerminal"
+        }
+    ]
+}

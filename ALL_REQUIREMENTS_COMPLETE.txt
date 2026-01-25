@@ -92,17 +92,33 @@ FILES CREATED/UPDATED:
 
 ================================================================================
 
-HOW TO START:
+HOW TO START (VS CODE REQUIRED):
 
-   Option 1: Click Icon
-             Organized_Files/Shortcuts/Omega.lnk
+   STRICTLY USE VS CODE - NO CURSOR, NO ALTERNATIVES
 
-   Option 2: Run Batch File
-             START_OMEGA_COMPLETE.bat
+   Option 1: VS Code Launcher (Recommended)
+             Open VS Code integrated terminal (Ctrl+`)
+             Run: python launch_omega_vscode.py
 
-   Option 3: Manual Start
-             python omega_complete_server.py
-             Then open: http://127.0.0.1:5002/queen
+   Option 2: VS Code Build Task
+             Press Ctrl+Shift+B
+             Select: "Start OMEGA Complete System"
+
+   Option 3: VS Code Debug
+             Press Ctrl+Shift+D
+             Select: "OMEGA Complete System"
+             Press F5
+
+   Option 4: VS Code Terminal
+             Open integrated terminal (Ctrl+`)
+             Run: python omega_complete_server.py
+
+   ALL OUTPUT DISPLAYS IN VS CODE:
+   - Terminal output (Ctrl+`)
+   - Debug console (Ctrl+Shift+Y)
+   - Output panel (Ctrl+Shift+U)
+
+   See VSCODE_INTEGRATION.md for full details
 
 ================================================================================
 

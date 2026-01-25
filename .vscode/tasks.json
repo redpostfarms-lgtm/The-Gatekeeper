@@ -1,0 +1,45 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Start OMEGA Complete System",
+            "type": "shell",
+            "command": "python",
+            "args": ["omega_complete_server.py"],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": false,
+                "showReuseMessage": false
+            },
+            "runOptions": {
+                "runOn": "default"
+            },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Test OMEGA System",
+            "type": "shell",
+            "command": "python",
+            "args": ["omega_complete_system.py"],
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            }
+        },
+        {
+            "label": "Stop OMEGA Server",
+            "type": "shell",
+            "command": "taskkill /F /IM python.exe /FI \"WINDOWTITLE eq omega_complete_server*\"",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "silent"
+            }
+        }
+    ]
+}
