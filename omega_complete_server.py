@@ -23,10 +23,12 @@ class OmegaCompleteHandler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/queen' or self.path == '/':
-            # Try to serve queen.html from extracted_files_4 or practical-nobel
+            # Try to serve queen.html - prioritize max_nodes version
             queen_paths = [
-                Path('../practical-nobel/extracted_files_4/queen.html'),
+                Path('extracted_files_4/queen_max_nodes.html'),
+                Path('../practical-nobel/extracted_files_4/queen_max_nodes.html'),
                 Path('extracted_files_4/queen.html'),
+                Path('../practical-nobel/extracted_files_4/queen.html'),
                 Path('queen.html')
             ]
 
@@ -40,8 +42,10 @@ class OmegaCompleteHandler(SimpleHTTPRequestHandler):
                         self.send_header('Cache-Control', 'no-cache')
                         self.end_headers()
                         self.wfile.write(content)
+                        print(f"[SERVER] Serving UI from: {queen_path}")
                         return
-                    except:
+                    except Exception as e:
+                        print(f"[SERVER] Failed to serve {queen_path}: {e}")
                         pass
 
             self.send_error(404, "Queen interface not found")
