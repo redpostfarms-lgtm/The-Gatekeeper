@@ -1,16 +1,25 @@
-#!/usr/bin/env python3
-"""Minimal test server to debug the crash"""
-from flask import Flask
-app = Flask(__name__)
+import http.server
+import socketserver
+from pathlib import Path
 
-@app.route('/')
-def index():
-    return "<h1>Test - If you see this, Flask is working</h1>"
+PORT = 5002
 
-@app.route('/test')
-def test():
-    return "<h1>Route Test</h1><p>Flask routes are working correctly</p>"
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def do_GET(self):
+        print(f"Request path: {self.path}")
+        if self.path == '/queen' or self.path == '/':
+            html_file = Path('extracted_files_4/queen_improved.html')
+            if html_file.exists():
+                with open(html_file, 'rb') as f:
+                    content = f.read()
+                self.send_response(200)
+                self.send_header('Content-type', 'text/html')
+                self.end_headers()
+                self.wfile.write(content)
+                print(f"Served {html_file}")
+                return
+        self.send_error(404)
 
-if __name__ == '__main__':
-    print("Starting minimal test server on port 5003...")
-    app.run(host='0.0.0.0', port=5003, debug=False)
+with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    print(f"Server running at http://127.0.0.1:{PORT}/queen")
+    httpd.serve_forever()

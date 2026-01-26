@@ -142,6 +142,13 @@ class OmegaShardSystem:
         
         return f"data:image/png;base64,{img_str}"
     
+    def get_shard(self, shard_id: str) -> Dict[str, Any]:
+        """Get specific shard by ID"""
+        if shard_id == self.mother_shard['id']:
+            return self.mother_shard
+        else:
+            return next((s for s in self.child_shards if s['id'] == shard_id), None)
+
     def get_all_shards(self) -> Dict[str, Any]:
         """Get all shards (mother + children)"""
         return {
