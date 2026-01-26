@@ -38,6 +38,16 @@ except ImportError as e:
     NAMED_AGENTS_AVAILABLE = False
     print(f"⚠ Running without named agents: {e}")
 
+# Import voice conversation system
+try:
+    from omega_voice_conversation import OmegaVoiceBox
+    VOICE_CONVERSATION_AVAILABLE = True
+    voice_box = OmegaVoiceBox()
+    print("✓ Voice conversation system loaded")
+except ImportError as e:
+    VOICE_CONVERSATION_AVAILABLE = False
+    print(f"⚠ Running without voice conversation: {e}")
+
 class OmegaCompleteHandler(SimpleHTTPRequestHandler):
     """Request handler with complete system integration"""
 
@@ -411,14 +421,28 @@ class OmegaCompleteHandler(SimpleHTTPRequestHandler):
             data = json.loads(body) if body else {}
 
             text = data.get('text', '')
-            voice_id = data.get('voice', 'omega_female')
+            agent_name = data.get('agent', 'KITT')
+            blocking = data.get('blocking', False)
 
-            self.send_json({
-                'success': True,
-                'text': text,
-                'voice': voice_id,
-                'note': 'Voice synthesis implementation pending'
-            })
+            if VOICE_CONVERSATION_AVAILABLE:
+                try:
+                    voice_box.speak(text, agent_name, blocking=blocking)
+                    self.send_json({
+                        'success': True,
+                        'text': text,
+                        'agent': agent_name,
+                        'speaking': True
+                    })
+                except Exception as e:
+                    self.send_json({
+                        'success': False,
+                        'error': str(e)
+                    })
+            else:
+                self.send_json({
+                    'success': False,
+                    'error': 'Voice conversation system not available'
+                })
 
         elif '/api/voice/set/' in self.path:
             # Set current voice
@@ -428,6 +452,51 @@ class OmegaCompleteHandler(SimpleHTTPRequestHandler):
                 'voice': voice_id,
                 'message': f'Voice set to {voice_id}'
             })
+
+        elif '/api/agent/conversation' in self.path:
+            # Agent conversation endpoint
+            content_length = int(self.headers.get('Content-Length', 0))
+            body = self.rfile.read(content_length).decode('utf-8')
+            data = json.loads(body) if body else {}
+
+            agent_name = data.get('agent', 'KITT')
+            user_message = data.get('message', '')
+
+            if VOICE_CONVERSATION_AVAILABLE and NAMED_AGENTS_AVAILABLE:
+                try:
+                    # Get agent info
+                    agent = named_agents.get_agent_by_name(agent_name)
+
+                    if not agent:
+                        self.send_json({
+                            'success': False,
+                            'error': f'Agent {agent_name} not found'
+                        })
+                        return
+
+                    # Generate response (placeholder - will integrate with LLM)
+                    response_text = voice_box._generate_agent_response(agent_name, user_message)
+
+                    # Speak response
+                    voice_box.speak(response_text, agent_name, blocking=False)
+
+                    self.send_json({
+                        'success': True,
+                        'agent': agent_name,
+                        'user_message': user_message,
+                        'agent_response': response_text,
+                        'speaking': True
+                    })
+                except Exception as e:
+                    self.send_json({
+                        'success': False,
+                        'error': str(e)
+                    })
+            else:
+                self.send_json({
+                    'success': False,
+                    'error': 'Voice conversation or named agents system not available'
+                })
 
         else:
             self.send_error(404)
@@ -506,8 +575,16 @@ def run_server(port=5002):
     print("  POST /api/diagnose                   - System diagnosis")
     print("  POST /api/shards/create              - Create child shard")
     print("  POST /api/named-agents/{name}/execute - Execute agent command")
-    print("  POST /api/voice/speak                - Text-to-speech")
+    print("  POST /api/voice/speak                - Text-to-speech (agent speaks)")
     print("  POST /api/voice/set/{voice_id}       - Set voice")
+    print("  POST /api/agent/conversation         - Interactive agent conversation")
+    print("\nVoice System Status:")
+    if VOICE_CONVERSATION_AVAILABLE:
+        print("  ✓ Voice conversation system operational")
+        print("  ✓ All agents can speak using pyttsx3")
+        print("  ✓ KITT-style voice box ready")
+    else:
+        print("  ⚠ Voice conversation system not available")
     print("\nPress Ctrl+C to stop\n")
 
     server = HTTPServer(('0.0.0.0', port), OmegaCompleteHandler)
