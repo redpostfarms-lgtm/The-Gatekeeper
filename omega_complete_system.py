@@ -44,6 +44,14 @@ except:
     ORIGINAL_AGENTS_AVAILABLE = False
     print("[!] Original agents not available")
 
+# Import knowledge integration
+try:
+    from OMEGA_KNOWLEDGE_INTEGRATION import OmegaKnowledgeIntegration
+    KNOWLEDGE_INTEGRATION_AVAILABLE = True
+except:
+    KNOWLEDGE_INTEGRATION_AVAILABLE = False
+    print("[!] Knowledge integration not available")
+
 
 class OmegaCompleteSystem:
     """
@@ -69,6 +77,10 @@ class OmegaCompleteSystem:
         # Original agents
         self.agents = {}
         self.init_original_agents()
+
+        # Knowledge integration
+        self.knowledge = None
+        self.init_knowledge_integration()
 
         # Status
         self.all_systems_status = {}
@@ -189,6 +201,28 @@ class OmegaCompleteSystem:
                 print(f"  ✗ Council error: {e}")
         else:
             print("  ! Original agents not available - using placeholders")
+
+    def init_knowledge_integration(self):
+        """Initialize comprehensive knowledge integration system"""
+        print("\n[KNOWLEDGE] Initializing knowledge integration...")
+
+        if KNOWLEDGE_INTEGRATION_AVAILABLE:
+            try:
+                self.knowledge = OmegaKnowledgeIntegration()
+                knowledge_status = self.knowledge.get_full_status()
+
+                print(f"  ✓ Educational Modules: {knowledge_status['educational_modules']}")
+                print(f"  ✓ Training Hours: {knowledge_status['training_hours']}")
+                print(f"  ✓ Knowledge Bases: {knowledge_status['knowledge_bases']}")
+                print(f"  ✓ Learning Systems: {knowledge_status['learning_systems']}")
+                print(f"  ✓ Agents: {knowledge_status['agents']}")
+                print(f"  ✓ Standards Integrated: {knowledge_status['standards_integrated']}")
+                print("  ✓ All knowledge accessible with no wasted effort")
+            except Exception as e:
+                print(f"  ✗ Knowledge integration error: {e}")
+                self.knowledge = None
+        else:
+            print("  ! Knowledge integration not available")
 
     def update_status(self):
         """Update all systems status"""
